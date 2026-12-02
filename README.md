@@ -1,47 +1,49 @@
 # ToggleAudio
 
-Une toute petite app macOS de barre de menus qui **bascule la sortie audio entre deux périphériques favoris** avec un raccourci clavier global (**F10** par défaut).
+A tiny macOS menu bar app that **switches the audio output between two favorite devices** with a global keyboard shortcut (**F10** by default).
 
-Née pour remplacer une extension Raycast qui faisait exactement ça… jusqu'à ce qu'une mise à jour la casse. Ici, pas de dépendance : ~500 lignes de Swift, CoreAudio, et c'est tout.
+Built to replace a Raycast extension that did exactly this… until an update broke it. No dependencies: about 500 lines of Swift on top of CoreAudio, and that's it.
 
-## Fonctionnalités
+## Features
 
-- ⇄ **Icône dans la barre de menus**, pas d'icône dans le Dock.
-- 🎧 **Deux favoris** choisis parmi les sorties audio disponibles (enceintes, casque Bluetooth, interface USB, HDMI…).
-- ⌨️ **Raccourci global configurable** : F10 par défaut, n'importe quelle touche F1 à F20 ou une combinaison avec ⌘ / ⌥ / ⌃.
-- 💬 **Petite bulle à l'écran** qui indique la sortie active après chaque bascule (désactivable).
-- 🔔 **Sons système** basculés en même temps que la sortie principale (désactivable).
-- 🚀 **Lancement à l'ouverture de session** (macOS 13+).
-- 🔌 Favoris mémorisés par **identifiant matériel** : un casque déconnecté reste favori et redevient utilisable dès qu'il revient.
-- 🔒 **Aucune permission d'accessibilité** requise.
+- ⇄ **Menu bar icon**, no Dock icon.
+- 🎧 **Two favorites** picked from the available outputs (speakers, Bluetooth headphones, USB interface, HDMI…).
+- ⌨️ **Configurable global shortcut**: F10 by default, any key from F1 to F20, or a combination with ⌘ / ⌥ / ⌃.
+- 💬 **Small on-screen bubble** showing the active output after each switch (can be turned off).
+- 🔔 **System sounds** follow the main output (can be turned off).
+- 🚀 **Launch at login** (macOS 13+).
+- 🔌 Favorites are stored by **hardware UID**: disconnected headphones stay a favorite and work again as soon as they reconnect.
+- 🔒 **No Accessibility permission** required.
 
-## Comment ça marche
+## How it works
 
-| Situation | Ce que fait le raccourci |
+| Current output | What the shortcut does |
 |---|---|
-| Sortie actuelle = Favori 1 | passe sur Favori 2 |
-| Sortie actuelle = Favori 2 | passe sur Favori 1 |
-| Sortie actuelle = autre chose | passe sur Favori 1 |
-| Le favori visé est déconnecté | bip + message « … n'est pas disponible » |
+| Favorite 1 | switches to Favorite 2 |
+| Favorite 2 | switches to Favorite 1 |
+| Anything else | switches to Favorite 1 |
+| Target favorite is disconnected | beeps and shows "… n'est pas disponible" |
 
-Côté technique :
+Under the hood:
 
-- **CoreAudio** (`AudioObjectGetPropertyData` / `AudioObjectSetPropertyData`) pour lister les périphériques de sortie et changer `kAudioHardwarePropertyDefaultOutputDevice` (et `DefaultSystemOutputDevice`).
-- **Carbon `RegisterEventHotKey`** pour le raccourci global : c'est l'API historique de macOS pour les hotkeys, elle ne demande pas l'autorisation « Accessibilité ».
-- **AppKit** pour le menu, la fenêtre d'enregistrement du raccourci et la bulle.
-- **ServiceManagement** (`SMAppService`) pour le lancement à l'ouverture de session.
-- Réglages stockés dans `UserDefaults` (domaine `local.alex.ToggleAudio`).
+- **CoreAudio** (`AudioObjectGetPropertyData` / `AudioObjectSetPropertyData`) lists output devices and sets `kAudioHardwarePropertyDefaultOutputDevice` (and `DefaultSystemOutputDevice`).
+- **Carbon `RegisterEventHotKey`** handles the global shortcut. It is macOS's long-standing hotkey API and does not need the Accessibility permission.
+- **AppKit** powers the menu, the shortcut recorder window and the bubble.
+- **ServiceManagement** (`SMAppService`) handles launch at login.
+- Settings live in `UserDefaults` (domain `local.alex.ToggleAudio`).
 
-## Prérequis
+> The app's interface is in French.
 
-- macOS 12 Monterey ou plus récent (Apple Silicon ou Intel).
-- Les outils de ligne de commande Xcode (Xcode complet pas nécessaire) :
+## Requirements
+
+- macOS 12 Monterey or later (Apple Silicon or Intel).
+- Xcode Command Line Tools (full Xcode is not needed):
 
 ```bash
 xcode-select --install
 ```
 
-## Compiler et installer
+## Build and install
 
 ```bash
 git clone https://github.com/mstraa/MacOSToogleAudioShortcut.git
@@ -49,50 +51,50 @@ cd MacOSToogleAudioShortcut
 ./build.sh --install
 ```
 
-- `./build.sh` compile seulement, dans `build/ToggleAudio.app`.
-- `./build.sh --install` compile, copie l'app dans `/Applications`, puis la lance (en remplaçant une version déjà en cours).
+- `./build.sh` only builds, into `build/ToggleAudio.app`.
+- `./build.sh --install` builds, copies the app to `/Applications` and launches it (replacing any running copy).
 
-Pas de projet Xcode : le script appelle directement `swiftc`, assemble le bundle `.app` avec `Info.plist`, puis le signe en local (ad hoc). Si macOS bloque l'app au premier lancement : clic droit sur l'app → **Ouvrir**.
+There is no Xcode project: the script calls `swiftc` directly, assembles the `.app` bundle with `Info.plist`, and signs it locally (ad hoc). If macOS blocks the app on first launch, right-click it and choose **Open**.
 
-## Utilisation
+## Usage
 
-Clique sur l'icône ⇄ dans la barre de menus :
+Click the ⇄ icon in the menu bar:
 
-1. **Favori 1** et **Favori 2** : choisis tes deux sorties. Au premier lancement, la sortie actuelle devient automatiquement le favori 1.
-2. Appuie sur **F10** pour basculer.
-3. **Changer le raccourci…** : une fenêtre s'ouvre, appuie sur la nouvelle combinaison (Échap pour annuler).
-4. **Choisir la sortie** : sélection directe de n'importe quelle sortie, sans passer par les favoris.
-5. Options : *Basculer aussi les sons système*, *Afficher une notification à l'écran*, *Lancer à l'ouverture de session*.
+1. **Favori 1** and **Favori 2**: pick your two outputs. On first launch, the current output automatically becomes Favorite 1.
+2. Press **F10** to switch.
+3. **Changer le raccourci…** (change shortcut): a window opens, press the new combination (Esc to cancel).
+4. **Choisir la sortie** (choose output): pick any output directly, without going through the favorites.
+5. Options: include system sounds, show the on-screen bubble, launch at login.
 
-### ⚠️ F10 sur un clavier Apple
+### ⚠️ F10 on an Apple keyboard
 
-Par défaut, la touche F10 d'un clavier Apple envoie « Muet », pas « F10 ». Deux solutions :
+By default, the F10 key on an Apple keyboard sends "Mute", not "F10". Either:
 
-- appuyer sur **fn + F10**,
-- ou activer *Réglages Système → Clavier → Raccourcis clavier… → Touches de fonction → Utiliser F1, F2, etc. comme touches de fonction standard*.
+- press **fn + F10**,
+- or enable *System Settings → Keyboard → Keyboard Shortcuts… → Function Keys → Use F1, F2, etc. keys as standard function keys*.
 
-Pense aussi à retirer F10 de toute autre app (Raycast, etc.) qui l'utiliserait déjà, sinon le raccourci ne sera pas disponible.
+Also remove F10 from any other app that already uses it (Raycast, etc.), otherwise the shortcut won't be available.
 
-## Structure du projet
+## Project layout
 
 ```
 .
-├── build.sh                    # compile, assemble et signe l'app (+ --install)
-├── Info.plist                  # app « agent » (LSUIElement), macOS 12+
+├── build.sh                    # builds, bundles and signs the app (+ --install)
+├── Info.plist                  # agent app (LSUIElement), macOS 12+
 └── Sources/
-    ├── main.swift              # point d'entrée NSApplication
-    ├── AppDelegate.swift       # menu, réglages, logique de bascule
-    ├── AudioManager.swift      # CoreAudio : liste / lecture / changement de sortie
-    ├── HotKey.swift            # raccourci global Carbon + affichage des touches
-    ├── ShortcutRecorder.swift  # fenêtre de capture d'un nouveau raccourci
-    └── HUD.swift               # bulle de confirmation à l'écran
+    ├── main.swift              # NSApplication entry point
+    ├── AppDelegate.swift       # menu, settings, toggle logic
+    ├── AudioManager.swift      # CoreAudio: list / read / set the output
+    ├── HotKey.swift            # Carbon global hotkey + key display names
+    ├── ShortcutRecorder.swift  # window that records a new shortcut
+    └── HUD.swift               # on-screen confirmation bubble
 ```
 
-## Désinstaller
+## Uninstall
 
 ```bash
 pkill -x ToggleAudio; rm -rf /Applications/ToggleAudio.app
-defaults delete local.alex.ToggleAudio   # optionnel : efface les réglages
+defaults delete local.alex.ToggleAudio   # optional: wipes the settings
 ```
 
-Si tu avais activé le lancement à l'ouverture de session, décoche-le dans le menu avant de supprimer l'app (ou retire-le dans *Réglages Système → Général → Ouverture*).
+If you enabled launch at login, untick it in the menu before deleting the app (or remove it in *System Settings → General → Login Items*).
