@@ -14,6 +14,7 @@ No dependencies: about 500 lines of Swift on top of CoreAudio, and that's it.
 - 🚀 **Launch at login** (macOS 13+).
 - 🔌 Favorites are stored by **hardware UID**: disconnected headphones stay a favorite and work again as soon as they reconnect.
 - 🔒 **No Accessibility permission** required.
+- 🌍 **English or French** interface, following the system language.
 
 ## How it works
 
@@ -22,7 +23,7 @@ No dependencies: about 500 lines of Swift on top of CoreAudio, and that's it.
 | Favorite 1 | switches to Favorite 2 |
 | Favorite 2 | switches to Favorite 1 |
 | Anything else | switches to Favorite 1 |
-| Target favorite is disconnected | beeps and shows "… n'est pas disponible" |
+| Target favorite is disconnected | beeps and shows "… is not available" |
 
 Under the hood:
 
@@ -32,7 +33,7 @@ Under the hood:
 - **ServiceManagement** (`SMAppService`) handles launch at login.
 - Settings live in `UserDefaults` (domain `com.mstraa.ToggleAudio`).
 
-> The app's interface is in French.
+> The interface is in English, or in French when macOS's preferred language is French.
 
 ## Requirements
 
@@ -60,10 +61,10 @@ There is no Xcode project: the script calls `swiftc` directly, assembles the `.a
 
 Click the ⇄ icon in the menu bar:
 
-1. **Favori 1** and **Favori 2**: pick your two outputs. On first launch, the current output automatically becomes Favorite 1.
+1. **Favorite 1** and **Favorite 2**: pick your two outputs. On first launch, the current output automatically becomes Favorite 1.
 2. Press **F10** to switch.
-3. **Changer le raccourci…** (change shortcut): a window opens, press the new combination (Esc to cancel).
-4. **Choisir la sortie** (choose output): pick any output directly, without going through the favorites.
+3. **Change shortcut…**: a window opens, press the new combination (Esc to cancel).
+4. **Choose output**: pick any output directly, without going through the favorites.
 5. Options: include system sounds, show the on-screen bubble, launch at login.
 
 ### ⚠️ F10 on an Apple keyboard
@@ -87,7 +88,8 @@ Also remove F10 from any other app that already uses it, otherwise the shortcut 
     ├── AudioManager.swift      # CoreAudio: list / read / set the output
     ├── HotKey.swift            # Carbon global hotkey + key display names
     ├── ShortcutRecorder.swift  # window that records a new shortcut
-    └── HUD.swift               # on-screen confirmation bubble
+    ├── HUD.swift               # on-screen confirmation bubble
+    └── L10n.swift              # English / French strings
 ```
 
 ## Uninstall

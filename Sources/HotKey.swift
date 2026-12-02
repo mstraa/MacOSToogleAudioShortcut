@@ -81,7 +81,7 @@ struct Shortcut: Equatable {
     ]
 
     private static let specialKeys: [Int: String] = [
-        kVK_Space: "Espace", kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫",
+        kVK_Space: tr("Space", "Espace"), kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫",
         kVK_ForwardDelete: "⌦", kVK_Escape: "⎋", kVK_LeftArrow: "←", kVK_RightArrow: "→",
         kVK_UpArrow: "↑", kVK_DownArrow: "↓", kVK_Home: "↖", kVK_End: "↘",
         kVK_PageUp: "⇞", kVK_PageDown: "⇟",
@@ -92,7 +92,7 @@ struct Shortcut: Equatable {
         // Traduit le code de touche selon la disposition clavier courante.
         guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
               let ptr = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else {
-            return "Touche \(code)"
+            return tr("Key \(code)", "Touche \(code)")
         }
         let data = Unmanaged<CFData>.fromOpaque(ptr).takeUnretainedValue() as Data
         var deadKeyState: UInt32 = 0
@@ -104,7 +104,7 @@ struct Shortcut: Equatable {
                                   UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysMask),
                                   &deadKeyState, 4, &length, &chars)
         }
-        guard status == noErr, length > 0 else { return "Touche \(code)" }
+        guard status == noErr, length > 0 else { return tr("Key \(code)", "Touche \(code)") }
         return String(utf16CodeUnits: chars, count: length).uppercased()
     }
 }

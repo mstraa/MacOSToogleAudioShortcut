@@ -14,15 +14,15 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
         window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 360, height: 140),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
-        window.title = "Nouveau raccourci"
+        window.title = tr("New shortcut", "Nouveau raccourci")
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.level = .floating
 
-        label.stringValue = "Appuie sur la nouvelle combinaison…"
+        label.stringValue = tr("Press the new key combination…", "Appuie sur la nouvelle combinaison…")
         label.font = .systemFont(ofSize: 15, weight: .semibold)
         label.alignment = .center
-        hint.stringValue = "Actuel : \(current.displayString)  ·  Échap pour annuler"
+        hint.stringValue = tr("Current: ", "Actuel : ") + current.displayString + tr("  ·  Esc to cancel", "  ·  Échap pour annuler")
         hint.textColor = .secondaryLabelColor
         hint.alignment = .center
 
@@ -57,7 +57,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
         }
         let strongMods = UInt32(cmdKey | optionKey | controlKey)
         guard shortcut.isFunctionKey || shortcut.carbonModifiers & strongMods != 0 else {
-            hint.stringValue = "Utilise une touche F1–F20, ou ajoute ⌘, ⌥ ou ⌃"
+            hint.stringValue = tr("Use an F1–F20 key, or add ⌘, ⌥ or ⌃", "Utilise une touche F1–F20, ou ajoute ⌘, ⌥ ou ⌃")
             hint.textColor = .systemRed
             return
         }

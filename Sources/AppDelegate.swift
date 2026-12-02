@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func registerHotKey() {
         if !hotKey.register(shortcut) {
-            hud.show("Raccourci \(shortcut.displayString) indisponible (déjà utilisé ?)")
+            hud.show(tr("Shortcut \(shortcut.displayString) unavailable (already in use?)", "Raccourci \(shortcut.displayString) indisponible (déjà utilisé ?)"))
         }
     }
 
@@ -63,22 +63,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggle() {
         guard let uidA = defaults.string(forKey: Key.favA), let uidB = defaults.string(forKey: Key.favB) else {
-            hud.show("Choisis tes deux sorties favorites dans le menu")
+            hud.show(tr("Pick your two favorite outputs in the menu", "Choisis tes deux sorties favorites dans le menu"))
             return
         }
         let current = AudioManager.currentOutput()
         let (targetUID, targetNameKey) = current?.uid == uidA ? (uidB, Key.favBName) : (uidA, Key.favAName)
 
         guard let target = AudioManager.device(withUID: targetUID) else {
-            let name = defaults.string(forKey: targetNameKey) ?? "La sortie favorite"
-            hud.show("\(name) n'est pas disponible")
+            let name = defaults.string(forKey: targetNameKey) ?? tr("The favorite output", "La sortie favorite")
+            hud.show(tr("\(name) is not available", "\(name) n'est pas disponible"))
             NSSound.beep()
             return
         }
         if AudioManager.setOutput(target, includeSystemSounds: includeSystemSounds) {
             if showHUD { hud.show("🔊 \(target.name)") }
         } else {
-            hud.show("Impossible de passer sur \(target.name)")
+            hud.show(tr("Couldn't switch to \(target.name)", "Impossible de passer sur \(target.name)"))
         }
     }
 
@@ -89,20 +89,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let devices = AudioManager.outputDevices()
         let current = AudioManager.currentOutput()
 
-        let currentItem = NSMenuItem(title: "Sortie actuelle : \(current?.name ?? "—")", action: nil, keyEquivalent: "")
+        let currentItem = NSMenuItem(title: tr("Current output: ", "Sortie actuelle : ") + (current?.name ?? "—"), action: nil, keyEquivalent: "")
         currentItem.isEnabled = false
         menu.addItem(currentItem)
         menu.addItem(.separator())
 
-        let toggleItem = NSMenuItem(title: "Basculer  (\(shortcut.displayString))", action: #selector(toggle), keyEquivalent: "")
+        let toggleItem = NSMenuItem(title: tr("Toggle", "Basculer") + "  (\(shortcut.displayString))", action: #selector(toggle), keyEquivalent: "")
         toggleItem.target = self
         menu.addItem(toggleItem)
         menu.addItem(.separator())
 
-        menu.addItem(favoriteMenu(title: "Favori 1", key: Key.favA, nameKey: Key.favAName, devices: devices))
-        menu.addItem(favoriteMenu(title: "Favori 2", key: Key.favB, nameKey: Key.favBName, devices: devices))
+        menu.addItem(favoriteMenu(title: tr("Favorite 1", "Favori 1"), key: Key.favA, nameKey: Key.favAName, devices: devices))
+        menu.addItem(favoriteMenu(title: tr("Favorite 2", "Favori 2"), key: Key.favB, nameKey: Key.favBName, devices: devices))
 
-        let direct = NSMenuItem(title: "Choisir la sortie", action: nil, keyEquivalent: "")
+        let direct = NSMenuItem(title: tr("Choose output", "Choisir la sortie"), action: nil, keyEquivalent: "")
         let directMenu = NSMenu()
         for device in devices {
             let item = NSMenuItem(title: device.name, action: #selector(selectOutput(_:)), keyEquivalent: "")
@@ -115,27 +115,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(direct)
         menu.addItem(.separator())
 
-        let shortcutItem = NSMenuItem(title: "Changer le raccourci… (actuel : \(shortcut.displayString))",
+        let shortcutItem = NSMenuItem(title: tr("Change shortcut… (current: ", "Changer le raccourci… (actuel : ") + shortcut.displayString + ")",
                                       action: #selector(changeShortcut), keyEquivalent: "")
         shortcutItem.target = self
         menu.addItem(shortcutItem)
 
-        menu.addItem(checkItem("Basculer aussi les sons système", on: includeSystemSounds, action: #selector(toggleSystemSounds)))
-        menu.addItem(checkItem("Afficher une notification à l'écran", on: showHUD, action: #selector(toggleHUD)))
+        menu.addItem(checkItem(tr("Also switch system sounds", "Basculer aussi les sons système"), on: includeSystemSounds, action: #selector(toggleSystemSounds)))
+        menu.addItem(checkItem(tr("Show on-screen notification", "Afficher une notification à l'écran"), on: showHUD, action: #selector(toggleHUD)))
         if #available(macOS 13.0, *) {
-            menu.addItem(checkItem("Lancer à l'ouverture de session",
+            menu.addItem(checkItem(tr("Launch at login", "Lancer à l'ouverture de session"),
                                    on: SMAppService.mainApp.status == .enabled, action: #selector(toggleLaunchAtLogin)))
         }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quitter ToggleAudio", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: tr("Quit ToggleAudio", "Quitter ToggleAudio"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
 
     private func favoriteMenu(title: String, key: String, nameKey: String, devices: [AudioDevice]) -> NSMenuItem {
         let selectedUID = defaults.string(forKey: key)
         let selectedName = devices.first { $0.uid == selectedUID }?.name
-            ?? defaults.string(forKey: nameKey).map { "\($0) (déconnecté)" }
-            ?? "non défini"
+            ?? defaults.string(forKey: nameKey).map { "\($0) " + tr("(disconnected)", "(déconnecté)") }
+            ?? tr("not set", "non défini")
         let item = NSMenuItem(title: "\(title) : \(selectedName)", action: nil, keyEquivalent: "")
         let sub = NSMenu()
         for device in devices {
@@ -186,7 +186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 try SMAppService.mainApp.register()
             }
         } catch {
-            hud.show("Échec : \(error.localizedDescription)")
+            hud.show(tr("Failed: ", "Échec : ") + error.localizedDescription)
         }
     }
 
