@@ -2,7 +2,7 @@
 
 A tiny macOS menu bar app that **switches the audio output between two favorite devices** with a global keyboard shortcut (**F10** by default).
 
-Built to replace a Raycast extension that did exactly this… until an update broke it. No dependencies: about 500 lines of Swift on top of CoreAudio, and that's it.
+No dependencies: about 500 lines of Swift on top of CoreAudio, and that's it.
 
 ## Features
 
@@ -30,7 +30,7 @@ Under the hood:
 - **Carbon `RegisterEventHotKey`** handles the global shortcut. It is macOS's long-standing hotkey API and does not need the Accessibility permission.
 - **AppKit** powers the menu, the shortcut recorder window and the bubble.
 - **ServiceManagement** (`SMAppService`) handles launch at login.
-- Settings live in `UserDefaults` (domain `local.alex.ToggleAudio`).
+- Settings live in `UserDefaults` (domain `com.mstraa.ToggleAudio`).
 
 > The app's interface is in French.
 
@@ -73,7 +73,7 @@ By default, the F10 key on an Apple keyboard sends "Mute", not "F10". Either:
 - press **fn + F10**,
 - or enable *System Settings → Keyboard → Keyboard Shortcuts… → Function Keys → Use F1, F2, etc. keys as standard function keys*.
 
-Also remove F10 from any other app that already uses it (Raycast, etc.), otherwise the shortcut won't be available.
+Also remove F10 from any other app that already uses it, otherwise the shortcut won't be available.
 
 ## Project layout
 
@@ -94,7 +94,7 @@ Also remove F10 from any other app that already uses it (Raycast, etc.), otherwi
 
 ```bash
 pkill -x ToggleAudio; rm -rf /Applications/ToggleAudio.app
-defaults delete local.alex.ToggleAudio   # optional: wipes the settings
+defaults delete com.mstraa.ToggleAudio   # optional: wipes the settings
 ```
 
 If you enabled launch at login, untick it in the menu before deleting the app (or remove it in *System Settings → General → Login Items*).

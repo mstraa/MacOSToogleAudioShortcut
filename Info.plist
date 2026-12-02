@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key><string>ToggleAudio</string>
-    <key>CFBundleIdentifier</key><string>local.alex.ToggleAudio</string>
+    <key>CFBundleIdentifier</key><string>com.mstraa.ToggleAudio</string>
     <key>CFBundleName</key><string>ToggleAudio</string>
     <key>CFBundleDisplayName</key><string>ToggleAudio</string>
     <key>CFBundlePackageType</key><string>APPL</string>
